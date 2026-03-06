@@ -1,0 +1,26 @@
+<div class="task-list-container">
+  <div class="list-header">
+    <h1>Tasks</h1>
+    <div class="header-actions">
+      <button mat-stroked-button (click)="taskService.exportToCSV()" matTooltip="Export as CSV">
+        <mat-icon>download</mat-icon> Export
+      </button>
+      <button mat-flat-button color="primary" (click)="openForm(null)"><mat-icon>add</mat-icon> New Task</button>
+    </div>
+  </div>
+
+  @if (taskService.loading()) {
+    <app-loading-skeleton [count]="6" height="120px" />
+  } @else {
+    <div class="task-grid">
+      @for (task of sortedTasks(); track task.id) {
+        <app-task-card [task]="task" (edit)="openForm($event)" (delete)="confirmDelete($event)" />
+      } @empty {
+        <div class="empty-state">
+          <mat-icon>assignment</mat-icon>
+          <p>No tasks yet. Create your first task!</p>
+        </div>
+      }
+    </div>
+  }
+</div>

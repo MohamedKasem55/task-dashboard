@@ -1,0 +1,14 @@
+<mat-card class="stats-card" [style.--accent-color]="stat().color">
+  <mat-card-content>
+    <div class="card-body">
+      <div class="card-header-row">
+        <div class="icon-container">
+          <span class="icon">{{ stat().icon }}</span>
+        </div>
+        <p class="stat-title">{{ stat().title }}</p>
+      </div>
+      <p class="stat-value">{{ stat().value }}</p>
+      <p class="stat-change" [class]="'change-' + stat().changeType">{{ stat().change }} {{ stat().changeLabel }}</p>
+    </div>
+  </mat-card-content>
+</mat-card>

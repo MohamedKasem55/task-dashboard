@@ -1,0 +1,12 @@
+<div class="analytics-container">
+  <h1 class="page-title">Analytics</h1>
+
+  @if (taskService.loading()) {
+    <app-loading-skeleton [count]="2" height="340px" />
+  } @else {
+    <div class="content-grid">
+      <app-task-analytics [tasks]="taskService.tasks()" class="analytics-panel" />
+      <app-activity-feed [activities]="taskService.activities()" class="activity-panel" />
+    </div>
+  }
+</div>

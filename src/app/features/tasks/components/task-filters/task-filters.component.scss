@@ -1,0 +1,32 @@
+.filters-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: flex-start;
+  padding: 11px;
+  background: white;
+  border-radius: 5px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+.search-field {
+  flex: 1;
+  min-width: 134px;
+}
+
+mat-form-field {
+  min-width: 94px;
+}
+
+.reset-btn {
+  align-self: center;
+  height: 38px;
+}
+
+@media (max-width: 768px) {
+  mat-form-field,
+  .search-field {
+    width: 100%;
+    min-width: unset;
+  }
+}

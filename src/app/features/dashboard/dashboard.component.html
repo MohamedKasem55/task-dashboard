@@ -1,0 +1,151 @@
+<div class="dashboard-container">
+  <h1 class="page-title">Dashboard Overview</h1>
+
+  <!-- Statistics Cards -->
+  @if (statsService.loading()) {
+    <div class="stats-grid">
+      <app-loading-skeleton [count]="1" height="100px" />
+      <app-loading-skeleton [count]="1" height="100px" />
+      <app-loading-skeleton [count]="1" height="100px" />
+      <app-loading-skeleton [count]="1" height="100px" />
+    </div>
+  } @else {
+    <div class="stats-grid">
+      @for (stat of statsService.statistics()?.statistics ?? []; track stat.id) {
+        <app-stats-card [stat]="stat" />
+      }
+    </div>
+  }
+
+  <!-- Task Kanban -->
+  @if (taskService.loading()) {
+    <app-loading-skeleton [count]="3" height="200px" />
+  } @else {
+    <div class="tabs-wrapper">
+      <div class="tabs-actions">
+        <button mat-flat-button color="primary" class="new-task-btn" (click)="openForm(null)">
+          <mat-icon>add</mat-icon> New Task
+        </button>
+        <button
+          mat-stroked-button
+          class="priority-btn"
+          [class.active]="prioritySorted()"
+          (click)="prioritySorted.set(!prioritySorted())"
+        >
+          Priority
+        </button>
+      </div>
+      <mat-tab-group animationDuration="200ms" class="task-tabs" (selectedIndexChange)="selectedTab.set($event)">
+        <!-- ALL: 3-column kanban -->
+        <mat-tab>
+          <ng-template mat-tab-label>
+            All <span class="tab-count">{{ taskService.filteredTasks().length }}</span>
+          </ng-template>
+          <div class="kanban-board">
+            <div class="kanban-column">
+              <div class="column-header todo">
+                <span class="column-title">To Do</span>
+                <span class="tab-count">{{ sortedTasksByStatus().todo.length }}</span>
+              </div>
+              <div class="column-cards">
+                @for (task of sortedTasksByStatus().todo; track task.id) {
+                  <app-task-card [task]="task" (edit)="openForm($event)" (delete)="confirmDelete($event)" />
+                } @empty {
+                  <div class="empty-state">
+                    <mat-icon>check_circle_outline</mat-icon>
+                    <p>All caught up!</p>
+                  </div>
+                }
+              </div>
+            </div>
+
+            <div class="kanban-column">
+              <div class="column-header in-progress">
+                <span class="column-title">In Progress</span>
+                <span class="tab-count">{{ sortedTasksByStatus().in_progress.length }}</span>
+              </div>
+              <div class="column-cards">
+                @for (task of sortedTasksByStatus().in_progress; track task.id) {
+                  <app-task-card [task]="task" (edit)="openForm($event)" (delete)="confirmDelete($event)" />
+                } @empty {
+                  <div class="empty-state">
+                    <mat-icon>hourglass_empty</mat-icon>
+                    <p>No tasks in progress.</p>
+                  </div>
+                }
+              </div>
+            </div>
+
+            <div class="kanban-column">
+              <div class="column-header done">
+                <span class="column-title">Done</span>
+                <span class="tab-count">{{ sortedTasksByStatus().done.length }}</span>
+              </div>
+              <div class="column-cards">
+                @for (task of sortedTasksByStatus().done; track task.id) {
+                  <app-task-card [task]="task" (edit)="openForm($event)" (delete)="confirmDelete($event)" />
+                } @empty {
+                  <div class="empty-state">
+                    <mat-icon>pending_actions</mat-icon>
+                    <p>No completed tasks yet.</p>
+                  </div>
+                }
+              </div>
+            </div>
+          </div>
+        </mat-tab>
+
+        <!-- TO DO: single column -->
+        <mat-tab>
+          <ng-template mat-tab-label>
+            To Do <span class="tab-count">{{ sortedTasksByStatus().todo.length }}</span>
+          </ng-template>
+          <div class="single-column">
+            @for (task of sortedTasksByStatus().todo; track task.id) {
+              <app-task-card [task]="task" (edit)="openForm($event)" (delete)="confirmDelete($event)" />
+            } @empty {
+              <div class="empty-state">
+                <mat-icon>check_circle_outline</mat-icon>
+                <p>All caught up!</p>
+              </div>
+            }
+          </div>
+        </mat-tab>
+
+        <!-- IN PROGRESS: single column -->
+        <mat-tab>
+          <ng-template mat-tab-label>
+            In Progress <span class="tab-count">{{ sortedTasksByStatus().in_progress.length }}</span>
+          </ng-template>
+          <div class="single-column">
+            @for (task of sortedTasksByStatus().in_progress; track task.id) {
+              <app-task-card [task]="task" (edit)="openForm($event)" (delete)="confirmDelete($event)" />
+            } @empty {
+              <div class="empty-state">
+                <mat-icon>hourglass_empty</mat-icon>
+                <p>No tasks in progress.</p>
+              </div>
+            }
+          </div>
+        </mat-tab>
+
+        <!-- DONE: single column -->
+        <mat-tab>
+          <ng-template mat-tab-label>
+            Done <span class="tab-count">{{ sortedTasksByStatus().done.length }}</span>
+          </ng-template>
+          <div class="single-column">
+            @for (task of sortedTasksByStatus().done; track task.id) {
+              <app-task-card [task]="task" (edit)="openForm($event)" (delete)="confirmDelete($event)" />
+            } @empty {
+              <div class="empty-state">
+                <mat-icon>pending_actions</mat-icon>
+                <p>No completed tasks yet.</p>
+              </div>
+            }
+          </div>
+        </mat-tab>
+      </mat-tab-group>
+    </div>
+  }
+</div>

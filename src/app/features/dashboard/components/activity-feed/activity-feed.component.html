@@ -1,0 +1,28 @@
+<mat-card class="activity-card">
+  <mat-card-header>
+    <mat-card-title>Recent Activity</mat-card-title>
+  </mat-card-header>
+  <mat-card-content>
+    @if (activities().length === 0) {
+      <p class="empty">No recent activity. Start by creating or updating tasks.</p>
+    } @else {
+      <ul class="feed-list">
+        @for (activity of activities(); track activity.id) {
+          @let meta = getMeta(activity.action);
+          <li class="feed-item">
+            <div class="feed-icon" [style.color]="meta.color">
+              <mat-icon>{{ meta.icon }}</mat-icon>
+            </div>
+            <div class="feed-content">
+              <p class="feed-text">
+                <strong>{{ activity.performedBy }}</strong> {{ meta.label }}
+                <em>{{ activity.taskTitle }}</em>
+              </p>
+              <time class="feed-time">{{ activity.timestamp | date: 'short' }}</time>
+            </div>
+          </li>
+        }
+      </ul>
+    }
+  </mat-card-content>
+</mat-card>

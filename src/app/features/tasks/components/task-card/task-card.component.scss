@@ -1,0 +1,139 @@
+.task-card {
+  cursor: pointer;
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 3px 13px rgba(0, 0, 0, 0.12);
+  }
+
+  &.overdue {
+    background-color: #ffebee;
+    border-left: 2px solid #d32f2f;
+  }
+}
+
+.card-header-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+}
+
+.priority-badge {
+  padding: 1px 5px;
+  border-radius: 8px;
+  font-size: 7px;
+  font-weight: 600;
+  text-transform: uppercase;
+
+  &.priority-high {
+    background: #ffebee;
+    color: #c62828;
+  }
+
+  &.priority-medium {
+    background: #fff3e0;
+    color: #e65100;
+  }
+
+  &.priority-low {
+    background: #e8f5e9;
+    color: #2e7d32;
+  }
+}
+
+.task-title {
+  margin: 5px 0 6px;
+  font-size: 10px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.task-description {
+  font-weight: 400;
+  font-size: 12.1px;
+  line-height: 19.5px;
+  letter-spacing: 0;
+  color: #757575;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin: 0 0 8px;
+}
+
+.due-info {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 400;
+  font-size: 12.1px;
+  letter-spacing: 0;
+  color: #757575;
+  margin-bottom: 8px;
+
+  .due-icon {
+    font-size: 14px;
+    width: 14px;
+    height: 14px;
+    color: #757575;
+  }
+
+  &.due-overdue .due-icon {
+    color: #d32f2f;
+  }
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  margin-bottom: 8px;
+}
+
+.tag-chip {
+  font-weight: 400;
+  font-size: 12.1px;
+  line-height: 19.5px;
+  letter-spacing: 0;
+  color: #757575;
+}
+
+mat-divider {
+  margin: 8px 0;
+}
+
+.card-footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 4px;
+}
+
+.avatar {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9px;
+  font-weight: 700;
+  color: white;
+  flex-shrink: 0;
+}
+
+.assignee-name {
+  font-size: 11px;
+  color: #424242;
+  font-weight: 500;
+}
+
+.delete-action {
+  color: #d32f2f;
+}

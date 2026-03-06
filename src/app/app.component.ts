@@ -1,11 +1,12 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { MatSidenavModule } from '@angular/material/sidenav';
+import { MatSidenav, MatSidenavModule } from '@angular/material/sidenav';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatListModule } from '@angular/material/list';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { BreakpointObserver } from '@angular/cdk/layout';
 
 @Component({
   selector: 'app-root',
@@ -27,9 +28,29 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 })
 export class AppComponent {
   sidenavOpen = true;
+  readonly isMobile = signal(false);
+  readonly mobileNavOpen = signal(false);
 
   readonly navItems = [
     { label: 'Dashboard', icon: 'dashboard', route: '/dashboard' },
-    { label: 'Tasks', icon: 'assignment', route: '/tasks' },
+    { label: 'Analytics', icon: 'bar_chart', route: '/analytics' },
   ];
+
+  constructor(private readonly breakpointObserver: BreakpointObserver) {
+    this.breakpointObserver.observe('(max-width: 768px)').subscribe((result) => {
+      this.isMobile.set(result.matches);
+      if (result.matches) {
+        this.mobileNavOpen.set(false);
+      }
+    });
+  }
+
+  toggleNav(sidenav: MatSidenav): void {
+    if (this.isMobile()) {
+      this.mobileNavOpen.update((v) => !v);
+    } else {
+      sidenav.toggle();
+      this.sidenavOpen = !this.sidenavOpen;
+    }
+  }
 }

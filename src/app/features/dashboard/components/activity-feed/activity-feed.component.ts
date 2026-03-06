@@ -17,76 +17,8 @@ const ACTION_META: Record<string, { icon: string; color: string; label: string }
   standalone: true,
   imports: [DatePipe, MatCardModule, MatIconModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <mat-card class="activity-card">
-      <mat-card-header>
-        <mat-card-title>Recent Activity</mat-card-title>
-      </mat-card-header>
-      <mat-card-content>
-        @if (activities().length === 0) {
-          <p class="empty">No recent activity. Start by creating or updating tasks.</p>
-        } @else {
-          <ul class="feed-list">
-            @for (activity of activities(); track activity.id) {
-              @let meta = getMeta(activity.action);
-              <li class="feed-item">
-                <div class="feed-icon" [style.color]="meta.color">
-                  <mat-icon>{{ meta.icon }}</mat-icon>
-                </div>
-                <div class="feed-content">
-                  <p class="feed-text">
-                    <strong>{{ activity.performedBy }}</strong> {{ meta.label }}
-                    <em>{{ activity.taskTitle }}</em>
-                  </p>
-                  <time class="feed-time">{{ activity.timestamp | date: 'short' }}</time>
-                </div>
-              </li>
-            }
-          </ul>
-        }
-      </mat-card-content>
-    </mat-card>
-  `,
-  styles: [
-    `
-      .activity-card {
-        height: 100%;
-      }
-      .empty {
-        color: #9e9e9e;
-        text-align: center;
-        padding: 24px 0;
-      }
-      .feed-list {
-        list-style: none;
-        margin: 0;
-        padding: 0;
-        display: flex;
-        flex-direction: column;
-        gap: 16px;
-      }
-      .feed-item {
-        display: flex;
-        gap: 12px;
-        align-items: flex-start;
-      }
-      .feed-icon {
-        flex-shrink: 0;
-        margin-top: 2px;
-      }
-      .feed-text {
-        margin: 0;
-        font-size: 13px;
-        line-height: 1.4;
-      }
-      .feed-time {
-        font-size: 11px;
-        color: #9e9e9e;
-        margin-top: 2px;
-        display: block;
-      }
-    `,
-  ],
+  templateUrl: './activity-feed.component.html',
+  styleUrl: './activity-feed.component.scss',
 })
 export class ActivityFeedComponent {
   readonly activities = input.required<Activity[]>();

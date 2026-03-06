@@ -1,5 +1,5 @@
 <mat-sidenav-container class="app-container">
-  <mat-sidenav #sidenav [mode]="sidenavOpen ? 'side' : 'over'" [opened]="sidenavOpen" class="app-sidenav">
+  <mat-sidenav #sidenav mode="side" [opened]="!isMobile() && sidenavOpen" class="app-sidenav">
     <div class="sidenav-header">
       <mat-icon class="logo-icon">task_alt</mat-icon>
       <span class="logo-text">TaskFlow</span>
@@ -23,12 +23,30 @@
 
   <mat-sidenav-content class="main-content">
     <mat-toolbar class="app-toolbar" color="primary">
-      <button mat-icon-button (click)="sidenav.toggle()" aria-label="Toggle navigation">
+      <button mat-icon-button (click)="toggleNav(sidenav)" aria-label="Toggle navigation">
         <mat-icon>menu</mat-icon>
       </button>
       <span class="toolbar-title">Task Management Dashboard</span>
       <span class="toolbar-spacer"></span>
     </mat-toolbar>
+
+    <!-- Mobile dropdown nav (slides down from top) -->
+    @if (isMobile() && mobileNavOpen()) {
+      <nav class="mobile-nav">
+        @for (item of navItems; track item.route) {
+          <a
+            class="mobile-nav-item"
+            [routerLink]="item.route"
+            routerLinkActive="mobile-active-link"
+            [routerLinkActiveOptions]="{ exact: false }"
+            (click)="mobileNavOpen.set(false)"
+          >
+            <mat-icon>{{ item.icon }}</mat-icon>
+            <span>{{ item.label }}</span>
+          </a>
+        }
+      </nav>
+    }
 
     <main class="page-content" role="main">
       <router-outlet />

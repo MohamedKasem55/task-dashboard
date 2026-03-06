@@ -19,36 +19,8 @@ Chart.register(...registerables);
   standalone: true,
   imports: [MatCardModule, MatTabsModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <mat-card>
-      <mat-card-header>
-        <mat-card-title>Task Analytics</mat-card-title>
-      </mat-card-header>
-      <mat-card-content>
-        <mat-tab-group (selectedTabChange)="onTabChange($event.index)">
-          <mat-tab label="By Status">
-            <div class="chart-container">
-              <canvas #statusChart></canvas>
-            </div>
-          </mat-tab>
-          <mat-tab label="By Priority">
-            <div class="chart-container">
-              <canvas #priorityChart></canvas>
-            </div>
-          </mat-tab>
-        </mat-tab-group>
-      </mat-card-content>
-    </mat-card>
-  `,
-  styles: [
-    `
-      .chart-container {
-        position: relative;
-        height: 280px;
-        padding: 16px 0;
-      }
-    `,
-  ],
+  templateUrl: './task-analytics.component.html',
+  styleUrl: './task-analytics.component.scss',
 })
 export class TaskAnalyticsComponent implements AfterViewInit, OnDestroy {
   readonly tasks = input.required<Task[]>();

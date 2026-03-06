@@ -1,0 +1,27 @@
+.task-form {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 322px;
+  padding-top: 5px;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 11px;
+}
+
+.full-width {
+  width: 100%;
+}
+
+@media (max-width: 600px) {
+  .task-form {
+    min-width: unset;
+  }
+
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+}

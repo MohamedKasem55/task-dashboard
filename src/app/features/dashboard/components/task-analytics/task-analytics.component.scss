@@ -1,0 +1,14 @@
+.chart-container {
+  position: relative;
+  height: 188px;
+  padding: 11px 0;
+
+  @media (max-width: 768px) {
+    height: 147px;
+  }
+
+  @media (max-width: 480px) {
+    height: 121px;
+    padding: 5px 0;
+  }
+}

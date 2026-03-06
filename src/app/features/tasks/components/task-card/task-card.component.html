@@ -1,0 +1,51 @@
+<mat-card class="task-card" [class.overdue]="task().isOverdue" [attr.aria-label]="task().title">
+  <mat-card-header>
+    <div class="card-header-content">
+      <span class="priority-badge" [class]="'priority-' + task().priority">
+        {{ task().priority | titlecase }}
+      </span>
+      <button mat-icon-button [matMenuTriggerFor]="menu" aria-label="Task actions">
+        <mat-icon>more_vert</mat-icon>
+      </button>
+      <mat-menu #menu="matMenu">
+        <button mat-menu-item (click)="edit.emit(task())"><mat-icon>edit</mat-icon><span>Edit</span></button>
+        <button mat-menu-item (click)="delete.emit(task().id)" class="delete-action">
+          <mat-icon>delete</mat-icon><span>Delete</span>
+        </button>
+      </mat-menu>
+    </div>
+  </mat-card-header>
+
+  <mat-card-content>
+    <h3 class="task-title" [matTooltip]="task().title">{{ task().title }}</h3>
+
+    <p class="task-description">{{ task().description }}</p>
+
+    <div class="due-info" [class.due-overdue]="task().isOverdue">
+      @if (task().isOverdue) {
+        <mat-icon inline class="due-icon">warning</mat-icon>
+        <span>{{ absDays(task().dueDate) }} days overdue</span>
+      } @else {
+        <mat-icon inline class="due-icon">calendar_today</mat-icon>
+        <span>Due in {{ daysUntilDue(task().dueDate) }} days</span>
+      }
+    </div>
+
+    @if (task().tags.length) {
+      <div class="tags">
+        @for (tag of task().tags; track tag) {
+          <span class="tag-chip">{{ tag }}</span>
+        }
+      </div>
+    }
+
+    <mat-divider></mat-divider>
+
+    <div class="card-footer">
+      <div class="avatar" [style.background]="avatarColor(task().assignee.avatar)">
+        {{ task().assignee.avatar }}
+      </div>
+      <span class="assignee-name">{{ task().assignee.name }}</span>
+    </div>
+  </mat-card-content>
+</mat-card>

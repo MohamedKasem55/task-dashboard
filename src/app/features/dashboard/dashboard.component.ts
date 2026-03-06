@@ -1,98 +1,85 @@
-import { ChangeDetectionStrategy, Component, inject, OnInit } from '@angular/core';
-import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { ChangeDetectionStrategy, Component, computed, OnInit, signal } from '@angular/core';
+import { MatTabsModule } from '@angular/material/tabs';
+import { MatIconModule } from '@angular/material/icon';
 import { StatisticsService } from '../../core/services/statistics.service';
 import { TaskService } from '../../core/services/task.service';
 import { LoadingSkeletonComponent } from '../../shared/components/loading-skeleton/loading-skeleton.component';
-import { ActivityFeedComponent } from './components/activity-feed/activity-feed.component';
 import { StatsCardComponent } from './components/stats-card/stats-card.component';
-import { TaskAnalyticsComponent } from './components/task-analytics/task-analytics.component';
+import { TaskCardComponent } from '../tasks/components/task-card/task-card.component';
+import { TaskFormComponent } from '../tasks/components/task-form/task-form.component';
+import { ConfirmDialogComponent } from '../../shared/components/confirm-dialog/confirm-dialog.component';
+import { MatDialog } from '@angular/material/dialog';
+import { MatButtonModule } from '@angular/material/button';
+import { Task, TaskPriority } from '../../core/models/task.model';
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
   imports: [
     StatsCardComponent,
-    TaskAnalyticsComponent,
-    ActivityFeedComponent,
+    TaskCardComponent,
     LoadingSkeletonComponent,
-    MatProgressBarModule,
+    MatTabsModule,
+    MatIconModule,
+    MatButtonModule,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <div class="dashboard-container">
-      <h1 class="page-title">Dashboard Overview</h1>
-
-      <!-- Statistics Cards -->
-      @if (statsService.loading()) {
-        <div class="stats-grid">
-          <app-loading-skeleton [count]="1" height="100px" />
-          <app-loading-skeleton [count]="1" height="100px" />
-          <app-loading-skeleton [count]="1" height="100px" />
-          <app-loading-skeleton [count]="1" height="100px" />
-        </div>
-      } @else {
-        <div class="stats-grid">
-          @for (stat of statsService.statistics()?.statistics ?? []; track stat.id) {
-            <app-stats-card [stat]="stat" />
-          }
-        </div>
-      }
-
-      <!-- Analytics + Activity -->
-      @if (taskService.loading()) {
-        <app-loading-skeleton [count]="2" height="340px" />
-      } @else {
-        <div class="content-grid">
-          <app-task-analytics [tasks]="taskService.tasks()" class="analytics-panel" />
-          <app-activity-feed [activities]="taskService.activities()" class="activity-panel" />
-        </div>
-      }
-    </div>
-  `,
-  styles: [
-    `
-      .dashboard-container {
-        display: flex;
-        flex-direction: column;
-        gap: 24px;
-      }
-      .page-title {
-        margin: 0 0 8px;
-        font-size: 24px;
-        font-weight: 600;
-      }
-      .stats-grid {
-        display: grid;
-        grid-template-columns: repeat(4, 1fr);
-        gap: 16px;
-      }
-      .content-grid {
-        display: grid;
-        grid-template-columns: 1fr 380px;
-        gap: 16px;
-      }
-      @media (max-width: 1100px) {
-        .stats-grid {
-          grid-template-columns: repeat(2, 1fr);
-        }
-      }
-      @media (max-width: 768px) {
-        .stats-grid {
-          grid-template-columns: 1fr;
-        }
-        .content-grid {
-          grid-template-columns: 1fr;
-        }
-      }
-    `,
-  ],
+  templateUrl: './dashboard.component.html',
+  styleUrl: './dashboard.component.scss',
 })
 export class DashboardComponent implements OnInit {
-  readonly statsService = inject(StatisticsService);
-  readonly taskService = inject(TaskService);
+  readonly selectedTab = signal(0);
+  readonly prioritySorted = signal(true);
+
+  private readonly priorityWeight: Record<TaskPriority, number> = { high: 1, medium: 2, low: 3 };
+
+  private sortByPriority(tasks: Task[]): Task[] {
+    return [...tasks].sort((a, b) => {
+      const wa = a.isOverdue ? 0 : this.priorityWeight[a.priority];
+      const wb = b.isOverdue ? 0 : this.priorityWeight[b.priority];
+      return wa - wb;
+    });
+  }
+
+  readonly sortedTasksByStatus = computed(() => {
+    const { todo, in_progress, done } = this.taskService.tasksByStatus();
+    if (!this.prioritySorted()) return { todo, in_progress, done };
+    return {
+      todo: this.sortByPriority(todo),
+      in_progress: this.sortByPriority(in_progress),
+      done: this.sortByPriority(done),
+    };
+  });
+
+  constructor(
+    readonly statsService: StatisticsService,
+    readonly taskService: TaskService,
+    private readonly dialog: MatDialog,
+  ) {}
 
   ngOnInit(): void {
     this.statsService.loadStatistics();
     this.taskService.loadTasks();
+  }
+
+  openForm(task: Task | null): void {
+    this.dialog.open(TaskFormComponent, {
+      data: task,
+      width: '560px',
+      maxWidth: '95vw',
+    });
+  }
+
+  confirmDelete(taskId: string): void {
+    const ref = this.dialog.open(ConfirmDialogComponent, {
+      data: {
+        title: 'Delete Task',
+        message: 'Are you sure you want to delete this task? This action cannot be undone.',
+        confirmLabel: 'Delete',
+      },
+    });
+    ref.afterClosed().subscribe((confirmed: boolean) => {
+      if (confirmed) this.taskService.deleteTask(taskId);
+    });
   }
 }

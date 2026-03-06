@@ -1,0 +1,5 @@
+<div class="skeleton-wrapper" role="status" aria-label="Loading content...">
+  @for (item of items(); track item) {
+    <div class="skeleton-item" [style.height]="height()" [style.width]="width()"></div>
+  }
+</div>
